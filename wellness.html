@@ -1,0 +1,865 @@
+<!doctype html>
+<html lang=en>
+<meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1">
+<title>Petal · Wellness Tracker</title>
+<style>
+    * {
+        box-sizing: border-box
+    }
+
+    body {
+        margin: 0;
+        background: #faf9f6;
+        color: #312f38;
+        font: 16px/1.45 "Segoe UI", Arial, sans-serif
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+        font: inherit;
+        color: inherit
+    }
+
+    button,
+    a,
+    select {
+        cursor: pointer;
+        touch-action: manipulation
+    }
+
+    button,
+    select {
+        background: white;
+        border: 1px solid #e3dfdb;
+        border-radius: 12px;
+        padding: 10px 16px;
+        font-weight: 600;
+        font-size: 14px
+    }
+
+    button:hover,
+    a:hover {
+        filter: brightness(.96)
+    }
+
+    :focus-visible {
+        outline: 3px solid #755ade;
+        outline-offset: 2px
+    }
+
+    svg {
+        display: block;
+        flex: none
+    }
+
+    aside {
+        position: fixed;
+        inset: 0 auto 0 0;
+        width: 220px;
+        background: #fff;
+        border-right: 1px solid #ebe8e3;
+        display: flex;
+        flex-direction: column;
+        overflow: auto;
+        padding: 32px 18px 18px
+    }
+
+    .logo,
+    .row,
+    a,
+    .legend,
+    button,
+    .tools,
+    footer,
+    .pill {
+        display: flex;
+        align-items: center;
+        gap: 10px
+    }
+
+    .logo {
+        font: bold 36px Georgia;
+        letter-spacing: -1.8px;
+        padding-left: 12px
+    }
+
+    .eyebrow {
+        text-transform: uppercase;
+        font-size: 12px;
+        color: #766f78;
+        font-weight: 700;
+        letter-spacing: 1.7px;
+        margin: 44px 14px 16px
+    }
+
+    nav {
+        display: grid;
+        gap: 6px
+    }
+
+    a {
+        text-decoration: none;
+        color: #55515d;
+        font-weight: 500;
+        padding: 12px 15px;
+        border-radius: 13px;
+        gap: 14px
+    }
+
+    a:hover {
+        background: #f8f7fa
+    }
+
+    a.active {
+        background: var(--light);
+        color: #262530;
+        font-weight: 650
+    }
+
+    aside .garden {
+        width: 100%;
+        margin: auto 0 12px;
+        padding-top: 35px
+    }
+
+    aside button {
+        justify-content: center;
+        border: none;
+        background: #f8f7f5;
+        color: #615d67
+    }
+
+    main {
+        margin-left: 220px;
+        padding: 36px clamp(24px, 4vw, 74px);
+        max-width: 1600px
+    }
+
+    .row,
+    footer {
+        justify-content: space-between
+    }
+
+    .top {
+        color: #69646f;
+        font-size: 15px
+    }
+
+    .avatar {
+        background: #f7dcd2;
+        border-radius: 50%;
+        width: 36px;
+        height: 36px;
+        display: grid;
+        place-items: center;
+        color: #703827;
+        font-weight: 600
+    }
+
+    .intro {
+        margin: 32px 0 24px
+    }
+
+    h1,
+    h2,
+    p {
+        margin: 0
+    }
+
+    h1 {
+        font: normal clamp(42px, 4vw, 64px)/1.16 Georgia;
+        letter-spacing: -2.2px
+    }
+
+    h2 {
+        font: normal 28px Georgia;
+        letter-spacing: -.6px
+    }
+
+    p {
+        color: #736d76;
+        margin-top: 8px
+    }
+
+    .primary {
+        background: #33303e;
+        color: white;
+        border-color: #33303e;
+        padding: 12px 19px;
+        justify-content: center
+    }
+
+    .primary:hover {
+        background: #514859
+    }
+
+    .card {
+        background: white;
+        border: 1px solid #eae6e2;
+        border-radius: 22px;
+        box-shadow: 0 4px 14px #43302504;
+        padding: clamp(16px, 2vw, 32px)
+    }
+
+    .legend {
+        flex-wrap: wrap;
+        gap: 9px;
+        margin: 0 0 22px
+    }
+
+    .pill {
+        border-radius: 30px;
+        padding: 8px 15px 8px 10px;
+        border: 1px solid transparent;
+        background: var(--pale);
+        font-weight: 500;
+        gap: 8px
+    }
+
+    .pill[aria-pressed=true] {
+        outline: 2px solid #37323d;
+        outline-offset: 2px
+    }
+
+    .dot {
+        width: 21px;
+        height: 21px;
+        border-radius: 50%;
+        background: var(--color)
+    }
+
+    .scroll {
+        overflow: auto;
+        padding: 3px 0
+    }
+
+    table {
+        border-spacing: clamp(3px, .38vw, 7px) 6px;
+        table-layout: fixed;
+        width: 100%;
+        min-width: 810px
+    }
+
+    th {
+        font-size: 13px;
+        color: #77727c;
+        font-weight: 500;
+        padding: 0 0 6px
+    }
+
+    th:first-child {
+        width: 42px;
+        text-align: left
+    }
+
+    tbody th {
+        position: sticky;
+        left: 0;
+        background: white;
+        color: #57535d;
+        font-weight: 600;
+        padding: 0;
+        font-size: 14px;
+        z-index: 1
+    }
+
+    td {
+        padding: 0
+    }
+
+    .cell {
+        display: grid;
+        place-items: center;
+        border: 0;
+        padding: 0;
+        width: 100%;
+        aspect-ratio: 1;
+        min-height: 21px;
+        max-height: 38px;
+        border-radius: 6px;
+        background: #efedf1;
+        font-size: 12px;
+        color: #282531
+    }
+
+    .cell:hover,
+    .cell.today {
+        outline: 2px solid #675976;
+        outline-offset: 1px
+    }
+
+    .cell:hover {
+        transform: scale(1.1)
+    }
+
+    .cell svg {
+        width: 82%;
+        height: auto
+    }
+
+    .under {
+        border-top: 1px solid #eeeaf0;
+        padding-top: 16px;
+        margin-top: 15px;
+        color: #736d76;
+        font-size: 14px
+    }
+
+    .under button {
+        border: 0;
+        padding: 5px 8px;
+        color: #544a65
+    }
+
+    .under .dot {
+        border-radius: 5px;
+        width: 16px;
+        height: 16px;
+        background: #efedf1
+    }
+
+    .summary {
+        margin: 18px 0;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 15px
+    }
+
+    .summary section {
+        border-radius: 17px;
+        padding: 19px 22px;
+        background: var(--light)
+    }
+
+    .summary section:nth-child(2) {
+        background: #e9e6fb
+    }
+
+    .summary section:last-child {
+        background: #e4f3e9
+    }
+
+    .summary small {
+        font-size: 14px;
+        color: #57505e
+    }
+
+    .summary strong {
+        display: block;
+        font: normal 28px Georgia;
+        margin-top: 5px
+    }
+
+    footer {
+        font-size: 13px;
+        color: #766f78
+    }
+
+    dialog {
+        width: min(450px, 94%);
+        color: inherit;
+        border: 0;
+        border-radius: 22px;
+        padding: 26px
+    }
+
+    dialog::backdrop {
+        background: #28223866
+    }
+
+    dialog button {
+        justify-content: center
+    }
+
+    dialog .legend {
+        margin: 18px 0
+    }
+
+    label {
+        display: block;
+        margin: 16px 0 6px;
+        font-size: 14px;
+        font-weight: 600
+    }
+
+    input,
+    textarea {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #dcd6df;
+        border-radius: 10px;
+        background: #fcfbfc
+    }
+
+    textarea {
+        resize: vertical
+    }
+
+    dialog .row {
+        margin-top: 18px
+    }
+
+    .close {
+        border: none;
+        padding: 5px;
+        font-size: 22px
+    }
+
+    select {
+        appearance: none;
+        padding: 10px 36px 10px 16px;
+        background: white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Cpath d='M3 6L8 11L13 6' fill='none' stroke='%23333' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 12px center
+    }
+
+    #tip {
+        position: fixed;
+        background: #302d38;
+        color: white;
+        pointer-events: none;
+        padding: 8px 12px;
+        border-radius: 9px;
+        font-size: 14px;
+        max-width: 260px;
+        overflow-wrap: anywhere;
+        z-index: 4
+    }
+
+    .mobile {
+        display: none
+    }
+
+    @media(max-width:1120px) {
+        aside {
+            width: 175px;
+            padding: 22px 10px
+        }
+
+        main {
+            margin-left: 175px;
+            padding: 25px 18px
+        }
+
+        .card {
+            padding: 14px
+        }
+
+        table {
+            min-width: 745px;
+            border-spacing: 3px 5px
+        }
+
+        .pill {
+            padding: 8px 10px
+        }
+
+        .legend {
+            gap: 7px
+        }
+    }
+
+    @media(max-width:980px) {
+        aside {
+            position: static;
+            width: auto;
+            padding: 14px 16px;
+            display: block;
+            border-bottom: 1px solid #eee
+        }
+
+        .logo {
+            font-size: 29px;
+            padding: 0
+        }
+
+        .logo svg {
+            width: 34px
+        }
+
+        aside .garden,
+        .eyebrow,
+        .top .tools {
+            display: none
+        }
+
+        nav {
+            display: flex;
+            overflow: auto;
+            margin-top: 10px
+        }
+
+        a {
+            padding: 8px 12px;
+            font-size: 14px;
+            gap: 6px
+        }
+
+        aside>button {
+            position: absolute;
+            right: 16px;
+            top: 15px
+        }
+
+        main {
+            margin: 0;
+            padding: 20px 14px
+        }
+
+        .intro {
+            margin: 20px 0;
+            flex-wrap: wrap
+        }
+
+        h1 {
+            font-size: 40px
+        }
+
+        .mobile {
+            display: inline
+        }
+
+        .summary {
+            gap: 7px
+        }
+
+        .summary section {
+            padding: 12px
+        }
+
+        .summary strong {
+            font-size: 22px
+        }
+
+        .summary small {
+            font-size: 13px
+        }
+
+        .under {
+            flex-wrap: wrap
+        }
+
+        .pill {
+            font-size: 14px
+        }
+
+        table {
+            border-spacing: 5px;
+            min-width: 925px
+        }
+
+        .cell {
+            min-height: 24px
+        }
+
+        .card {
+            border-radius: 16px
+        }
+
+        .intro .primary {
+            padding: 10px 14px
+        }
+
+        .top {
+            font-size: 14px
+        }
+    }
+
+    @media(max-width:540px) {
+        .intro p {
+            font-size: 14px
+        }
+
+        .summary {
+            grid-template-columns: 1fr 1fr
+        }
+
+        .summary section:first-child {
+            grid-column: span 2;
+            display: flex;
+            justify-content: space-between;
+            align-items: center
+        }
+
+        .legend {
+            gap: 8px
+        }
+
+        .intro {
+            gap: 15px
+        }
+
+        .top select {
+            padding-block: 7px
+        }
+
+        .under {
+            font-size: 13px
+        }
+    }
+</style>
+<style>
+    [hidden] {
+        display: none !important
+    }
+
+    .welcome {
+        border-radius: 24px;
+        background: linear-gradient(112deg, #ffe6eb, #ffedd2);
+        position: relative;
+        overflow: hidden;
+        margin: 24px 0;
+        isolation: isolate;
+        padding: 44px 34px
+    }
+
+    .welcome svg {
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        width: 48%;
+        height: 100%;
+        z-index: -1;
+        mask-image: linear-gradient(to right, transparent, #000 19%)
+    }
+
+    .welcome h1 {
+        font-size: clamp(38px, 3.6vw, 54px)
+    }
+
+    .welcome p {
+        color: #645159;
+        max-width: 52%
+    }
+
+    .tiles {
+        display: grid;
+        grid-template-columns: repeat(12, 1fr);
+        gap: 18px;
+        margin-bottom: 24px
+    }
+
+    .tile {
+        grid-column: span 3;
+        min-height: clamp(175px, 23vh, 245px);
+        background: var(--tint);
+        border-radius: 22px;
+        flex-direction: column;
+        justify-content: center;
+        font: normal 29px Georgia;
+        letter-spacing: -.7px;
+        color: #312f38;
+        transition: .18s ease
+    }
+
+    .tile:nth-child(n+5) {
+        grid-column: span 4
+    }
+
+    .tile span {
+        display: grid;
+        place-items: center;
+        width: 76px;
+        height: 76px;
+        background: #ffffffbf;
+        border-radius: 50%;
+        color: var(--accent)
+    }
+
+    .tile:hover {
+        background: var(--tint);
+        transform: translateY(-3px);
+        box-shadow: 0 6px 14px #37323d10
+    }
+
+    @media(max-width:760px) {
+        .tiles {
+            grid-template-columns: 1fr 1fr;
+            gap: 12px
+        }
+
+        .tile,
+        .tile:nth-child(n+5) {
+            grid-column: span 1;
+            font-size: 24px;
+            min-height: 146px;
+            gap: 10px
+        }
+
+        .tile:last-child {
+            grid-column: span 2
+        }
+
+        .tile span {
+            width: 60px;
+            height: 60px
+        }
+
+        .tile svg {
+            width: 32px
+        }
+
+        .welcome {
+            margin: 16px 0;
+            padding: 25px 18px
+        }
+
+        .welcome svg {
+            height: 75%;
+            width: 45%
+        }
+
+        .welcome p {
+            font-size: 14px
+        }
+    }
+.tiles .tile:nth-child(n) { grid-column: span 3; text-align:center; }
+@media(min-width:761px){.tiles .tile:nth-last-child(-n+2){grid-column:span 6;}}
+@media(max-width:760px){.tiles .tile:nth-child(n){grid-column:span 1;}}
+</style>
+<aside>
+    <div class=logo><svg id=flower viewBox="-22 -22 44 44" width=44></svg>Petal</div>
+    <div class=eyebrow>My trackers</div>
+    <nav id=nav></nav>
+    <svg class=garden viewBox="0 0 195 165" aria-hidden=true>
+        <g fill="none" stroke="#579678" stroke-width="4" stroke-linecap="round">
+            <path d="M95 155Q110 97 84 48M88 156Q60 146 34 104M110 156Q118 121 160 94" />
+        </g>
+        <path fill="#89bc82"
+            d="M93 151Q61 141 57 98Q91 99 93 151M103 127Q98 73 140 63Q141 108 103 127M113 156Q125 119 174 131Q155 162 113 156M58 151Q28 155 9 130Q44 119 58 151" />
+        <g id=blossoms></g>
+        <path
+            d="M149 15Q149 31 163 31Q149 31 149 47Q149 31 135 31Q149 31 149 15M27 43Q27 54 37 54Q27 54 27 65Q27 54 17 54Q27 54 27 43"
+            fill="#ffb72c" />
+    </svg>
+    <button onclick="backup()">Backup & restore</button>
+</aside>
+<main>
+    <div class="row top">
+        <div class=tools><span class=avatar>E</span>Esther’s wellness journal</div><span class=mobile>Wellness
+            journal</span><select aria-label="Tracker year" id=year></select>
+    </div>
+    <div id=home></div>
+    <div id=detail>
+        <div class="row intro">
+            <div>
+                <h1 id=title></h1>
+                <p id=instruction></p>
+            </div><button class=primary onclick="openDay(defaultDate())"><span
+                    style="font-size:20px;line-height:1">＋</span> Log entry</button>
+        </div>
+        <section class=card>
+            <div id=legend class=legend></div>
+            <div class=scroll>
+                <table id=grid></table>
+            </div>
+            <div class="row under">
+                <div class=tools><span class=dot></span> No entry</div><span id=hint></span><button id=undo disabled
+                    onclick="undoChange()">↶ Undo</button>
+            </div>
+        </section>
+        <div id=summary class=summary></div>
+    </div>
+    <footer><span id=status>Saved in this browser</span><span>Petal · Daily wellness</span></footer>
+</main>
+<dialog id=modal></dialog>
+<div id=tip hidden></div>
+<script>
+    function scene() {
+        const flower = (x, y, s, c) => '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><path d="M0 0Q10 50 -6 105" fill="none" stroke="#427359" stroke-width="4"/><path fill="#427359" d="M3 65Q-34 64 -34 29Q0 32 3 65M4 46Q6 13 38 21Q33 45 4 46"/>' + petals(c) + '</g>'
+        return '<svg viewBox="0 0 500 220" preserveAspectRatio="xMaxYMax slice" aria-hidden="true"><circle cx="315" cy="105" r="68" fill="#ffce67"/><path d="M292 95v6m42-6v6m-31 8q11 12 22 0" fill="none" stroke="#75412d" stroke-width="4" stroke-linecap="round"/><g fill="#fffaf1"><path d="M116 81q5-21 30-17q13-42 52-9q28-7 36 26Z"/><path d="M377 60q3-17 25-15q21-37 42 0q22-4 29 15Z"/></g><path d="M0 220Q120 70 300 150Q420 210 510 140V230Z" fill="#b8cb91"/><path d="M90 230Q385 84 510 112V230Z" fill="#86b398"/><path d="M0 220Q110 111 330 193L510 173V230Z" fill="#669981"/>' + flower(134, 182, 1.08, '#fff7ef') + flower(198, 149, 1.55, '#ff90ac') + flower(432, 126, 1.85, '#fff7ee') + flower(366, 178, 1, '#ffb27d') + flower(478, 184, 1.3, '#f7a1c6') + '</svg>'
+    }
+    function dashboard() {
+        document.title = 'Home · Petal ' + Y
+        $('home').innerHTML = `<section class=welcome>${scene()}<div><h1>My trackers</h1><p>Choose a tracker to open your ${Y} calendar.</p></div></section><div class=tiles>${types.map(([name, , , path, color, light]) => `<a class=tile href="#${name.toLowerCase().replaceAll(' ', '-')}" style="--tint:#${light};--accent:#${color}"><span><svg aria-hidden="true" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg></span>${name}</a>`).join('')}</div>`
+    }
+
+</script>
+<script>
+    const $ = id => document.getElementById(id), key = 'petal-journal-v1', months = 'January February March April May June July August September October November December'.split(' '), pad = n => String(n).padStart(2, '0'), now = new Date(), today = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate()), repeat = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join(''), esc = s => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')
+    const types = [
+        ['Mood', ['Great', 'Good', 'Okay', 'Low', 'Awful'], ['81d6a8', 'f9d967', 'ffad71', '91bbf4', 'bd9be5'], 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M8 14q4 5 8 0M9 9v1m6-1v1', 'e25780', 'ffecf1'],
+        ['Sleep', ['Under 4 h', '4–<6 h', '6–<7 h', '7–<9 h', '9+ h'], ['e4d7fb', 'c3b0f4', '9e8bea', '8173d6', '594ca7'], 'M20 14A9 9 0 0 1 10 3A9 9 0 1 0 20 14Z', '7961cb', 'efeaff', 'hours', [4, 6, 7, 9], 24, .01],
+        ['Water', ['Under 500', '500–999', '1,000–1,499', '1,500–1,999', '2,000+'], ['c8ecfe', '89d8fc', '52b8f5', '218dde', '125bb2'], 'M12 2Q5 11 5 15a7 7 0 0 0 14 0Q19 11 12 2ZM8 15q0 3 3 3', '268bc8', 'e2f4ff', 'mL', [500, 1000, 1500, 2000], 100000, 1],
+        ['Fitness', ['Rest', '1–14 min', '15–29 min', '30–59 min', '60+ min'], ['fbe0bb', 'ffc57b', 'ff9d56', 'f47549', 'd7483a'], 'M3 10l11 11m-9-13 11 11M10 3l11 11M8 5l11 11M9 15l6-6M2 14l8 8M14 2l8 8', 'e77937', 'ffefdc', 'minutes', [1, 15, 30, 60], 1440, 1],
+        ['Steps', ['Under 2k', '2k–<5k', '5k–<8k', '8k–<10k', '10k+'], ['d5efac', 'aede84', '79ce91', '37aa80', '11785c'], 'M7 4C2 4 3 14 6 14H9Q12 4 7 4ZM6 17h4v2a2 2 0 0 1-4 0ZM17 2C12 2 13 12 16 12H19Q22 2 17 2ZM15 15h4v2a2 2 0 0 1-4 0Z', '38976c', 'e1f5e9', 'steps', [2000, 5000, 8000, 10000], 999999, 1],
+        ['Skincare', ['Skipped', 'Morning only', 'Evening only', 'Both'], ['f6dbbd', 'ffaf9b', 'b7a1ee', 'e9669c'], 'M12 2Q12 12 3 12Q12 12 12 22Q12 12 21 12Q12 12 12 2ZM19 2v5M16.5 4.5h5', 'cc609b', 'ffe7f4'],
+        ['Stress', ['Calm', 'Mild', 'Moderate', 'High', 'Very high'], ['8dd8bb', 'c8df84', 'ffda75', 'ffa477', 'ed7184'], 'M3 8H14a3 3 0 1 0-3-3M3 12h16a2 2 0 1 0-2-2M3 16h10a3 3 0 1 1-3 3', '617fce', 'e9edff'],
+        ['Stretching', ['Skipped', 'Morning only', 'Evening only', 'Both'], ['f6dbbd','f9d967','b7a1ee','81d6a8'], 'M12 3a2 2 0 1 0 0 4a2 2 0 1 0 0-4M3 8l9 3 9-3M12 11v5l-6 6M12 16l6 6', '38976c','e1f5e9'],
+        ['Complaining', ['0 times','1–2','3–5','6–9','10+'], ['81d6a8','c8df84','ffda75','ffa477','ed7184'], 'M21 11a9 8 0 0 1-9 8H8l-5 3 1-7A9 8 0 1 1 21 11Z M8 11h8', 'c07843','ffefdc','times',[1,3,6,10],9999,1],
+        ['Bible reading', ['Skipped','1 chapter','2 chapters','3–4 chapters','5+ chapters'], ['f6dbbd','e4d7fb','b7a1ee','8173d6','594ca7'], 'M12 5Q7 2 3 4V20Q7 18 12 21Q17 18 21 20V4Q17 2 12 5V21M7 8h2m6 0h2', '7961cb','efeaff','chapters',[1,2,3,5],1189,1]]
+    const petals = c => repeat(8, i => '<ellipse rx="7" ry="11" cy="-10" transform="rotate(' + 45 * i + ')" fill="' + c + '"/>') + '<circle r="8" fill="#ffdb63"/>'
+    $('flower').innerHTML = petals('#fa7894')
+    $('blossoms').innerHTML = [[84, 51, 2.12, '#ff91a8'], [33, 98, 1.2, '#b5a2ec'], [161, 94, 1.36, '#ffb16a']].map(([x, y, z, c]) => '<g transform="translate(' + x + ' ' + y + ') scale(' + z + ')">' + petals(c) + '<path d="M-3 -2v1m6-1v1M-3 2Q0 5 3 2" stroke="#4c3633" stroke-width="1" fill="none" stroke-linecap="round"/></g>').join('')
+    function face(i, c) { return '<svg width="25" height="25" viewBox="0 0 26 26"><circle cx="13" cy="13" r="13" fill="#' + c + '"/><path fill="none" stroke="#392f38" stroke-width="1.7" stroke-linecap="round" d="' + (i === 0 ? 'M6 11q2-4 4 0M16 11q2-4 4 0' : 'M9 9v2m8-2v2') + ' ' + ['M8 15q5 9 10 0Z', 'M9 16q4 5 8 0', 'M9 17h8', 'M9 19q4-5 8 0', 'M8 20q5-9 10 0M6 7l4-2M16 5l4 2'][i] + '"/></svg>' }
+    let db = JSON.parse(localStorage.getItem(key) || '{}'), Y = Number(localStorage.getItem(key + 'year')) || 2027, t, T, brush = -1, historyStack = [], selected
+    $('year').innerHTML = repeat(21, i => '<option>' + (2020 + i) + '</option>'); $('year').value = Y
+    $('year').onchange = () => { Y = +$('year').value; localStorage.setItem(key + 'year', Y); route() }
+    function route() {
+        let homeView = !types.some(a => a[0].toLowerCase().replaceAll(' ', '-') === location.hash.slice(1)); $('home').hidden = !homeView; $('detail').hidden = homeView;
+        t = Math.max(0, types.findIndex(a => a[0].toLowerCase().replaceAll(' ', '-') === location.hash.slice(1))); T = types[t]; brush = -1; historyStack = []; $('modal').close(); $('tip').hidden = true
+        document.title = T[0] + ' · Petal ' + Y
+        $('nav').innerHTML = types.map(([name, , , path, color, light], i) => '<a href="#' + name.toLowerCase().replaceAll(' ', '-') + '" ' + (!homeView && i === t ? 'class=active aria-current=page' : '') + ' style="--light:#' + light + '"><svg width="23" height="23" viewBox="0 0 24 24" stroke="#' + color + '" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="' + path + '"/></svg>' + name + '</a>').join('')
+        $('nav').innerHTML = '<a href="#home" style="--light:#ffecf1" ' + (homeView ? 'class=active aria-current=page' : '') + '><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#df6284" stroke-width="1.9" stroke-linejoin="round"><path d="M3 10L12 3L21 10V21H15V14H9V21H3Z"/></svg>Home</a>' + $('nav').innerHTML
+        if (homeView) return dashboard()
+        document.documentElement.style.setProperty('--light', '#' + T[5]); $('title').innerHTML = T[0] + ' tracker <svg style="display:inline-block;vertical-align:top" width="34" height="35" viewBox="0 0 34 35"><path d="M4 19L8 4M13 23L26 10M18 31L31 28" stroke="#' + T[4] + '" stroke-width="4" stroke-linecap="round"/></svg>'
+        $('instruction').textContent = T[6] ? 'Select a day to log ' + ['', 'sleep in hours', 'water in milliliters', 'exercise in minutes', 'your step count', '', '', '', 'how many times you complained', 'the number of Bible chapters read'][t] + '. Colors update automatically.' : 'Select a color, then tap days to fill them in.'
+        $('legend').innerHTML = pills(false); $('grid').setAttribute('aria-label', T[0] + ' calendar ' + Y); draw()
+    }
+    function pills(edit) { return T[1].map((label, i) => { let c = T[2][i], tag = T[6] && !edit ? 'span' : 'button'; return '<' + tag + ' class=pill style="--pale:#' + c + '33;--color:#' + c + '" ' + (tag === 'button' ? 'type=button aria-pressed=false onclick="' + (edit ? 'pick' : 'paint') + '(' + i + ')"' : '') + '>' + (t === 0 ? face(i, c) : '<span class=dot></span>') + label + (t === 2 ? ' mL' : '') + '</' + tag + '>' }).join('') }
+    function activate(id, i) { [...$(id).children].forEach((b, j) => b.setAttribute('aria-pressed', j === i)) }
+    function paint(i) { brush = brush === i ? -1 : i; activate('legend', brush); hint() }
+    function hint() { $('hint').textContent = brush >= 0 ? 'Painting ' + T[1][brush] + ' · Tap the color again to stop' : 'Tap a day to add or edit an entry' }
+    function level(v) { return T[6] ? T[7].filter(x => v >= x).length : v }
+    function format(v) { return T[6] ? v.toLocaleString('en-US', { maximumFractionDigits: 2 }) + ' ' + T[6] : T[1][v] }
+    function defaultDate() { return today.startsWith(String(Y)) ? today : Y + '-01-01' }
+    function label(d) { return months[+d.slice(5, 7) - 1] + ' ' + Number(d.slice(-2)) }
+    function id(d) { return t + '_' + d }
+    function draw() {
+        if (!$('home').hidden) return dashboard()
+        let vals = [], count = T[1].map(() => 0), total = 0
+        $('grid').innerHTML = '<thead><tr><th></th>' + repeat(31, i => '<th scope=col>' + (i + 1) + '</th>') + '</tr></thead><tbody>' + months.map((month, i) => {
+            let max = new Date(Y, i + 1, 0).getDate(); total += max; return '<tr><th scope=row>' + month.slice(0, 3) + '</th>' + repeat(31, j => {
+                if (j >= max) return '<td></td>'
+                let d = Y + '-' + pad(i + 1) + '-' + pad(j + 1), r = db[id(d)], a = label(d) + ' · ' + (r ? format(r.v) : 'No entry'), k = r ? level(r.v) : -1
+                if (r) { vals.push(r.v); count[k]++ }
+                return '<td><button class="cell ' + (today === d ? 'today' : '') + '" data-date="' + d + '" aria-label="' + esc(a) + '" ' + (r ? 'style="background:#' + T[2][k] + ';"' : '') + '>' + (r && t === 0 ? face(k, T[2][k]) : r && (t === 8 || t === 9) ? r.v : r && r.note ? '•' : '') + '</button></td>'
+            }) + '</tr>'
+        }).join('') + '</tbody>'
+        let common = T[1][count.indexOf(Math.max(...count))], avg = vals.reduce((a, b) => a + b, 0) / (vals.length || 1)
+        $('summary').innerHTML = [['Days logged', vals.length + ' / ' + total], [T[6] ? 'Daily average' : 'Most frequent', vals.length ? (T[6] ? format(+avg.toFixed(t === 1 || t >= 8 ? 2 : 0)) : common) : '—'], [t === 8 ? 'Complaint-free days' : t === 9 ? 'Total chapters' : t === 7 ? 'Both sessions' : 'Year logged', t === 8 ? count[0] : t === 9 ? vals.reduce((a,b)=>a+b,0) : t === 7 ? count[3] : Math.round(vals.length / total * 100) + '%']].map(([k, v]) => '<section><small>' + k + '</small><strong>' + v + '</strong></section>').join('')
+        $('undo').disabled = !historyStack.length; hint()
+    }
+    function save() { try { localStorage.setItem(key, JSON.stringify(db)); $('status').textContent = 'Saved in this browser' } catch { $('status').textContent = 'Save failed. Download a backup.' } }
+    function change(d, r) { let k = id(d); historyStack.push([k, db[k]]); if (r) db[k] = r; else delete db[k]; save(); draw() }
+    function undoChange() { if (!historyStack.length) return; let [k, r] = historyStack.pop(); if (r) db[k] = r; else delete db[k]; save(); draw() }
+    $('grid').onclick = e => { let b = e.target.closest('button'); if (!b) return; let d = b.dataset.date; $('tip').hidden = true; if (brush < 0) openDay(d); else change(d, { v: brush, note: db[id(d)]?.note || '' }) }
+    $('grid').onmouseover = e => { let b = e.target.closest('button'); if (!b) return; let rect = b.getBoundingClientRect(), tip = $('tip'); tip.textContent = b.getAttribute('aria-label'); tip.hidden = false; tip.style.left = Math.max(6, Math.min(innerWidth - tip.offsetWidth - 6, rect.left + rect.width / 2 - tip.offsetWidth / 2)) + 'px'; tip.style.top = rect.top - 44 + 'px' }
+    $('grid').onmouseout = () => $('tip').hidden = true
+    function pick(i) { selected = i; activate('choices', i); $('submit').disabled = false }
+    function popup(title, body) { $('modal').innerHTML = '<div class=row style="margin:0"><h2>' + title + '</h2><button class=close aria-label=Close onclick="modal.close()">×</button></div>' + body; if (!$('modal').open) $('modal').showModal() }
+    function openDay(d) {
+        let r = db[id(d)]; selected = r?.v
+        popup(T[0] + ' · ' + label(d), '<form id=editor><label for=date>Date</label><input id=date required type=date min="' + Y + '-01-01" max="' + Y + '-12-31" value="' + d + '">' + (T[6] ? '<label for=amount>' + T[0] + ' (' + T[6] + ')</label><input type=number required min=0 max=' + T[8] + ' step=' + T[9] + ' id=amount value="' + (r?.v ?? '') + '">' : '<div class=legend id=choices>' + pills(true) + '</div>') + '<label for=note>' + (t === 9 ? 'Bible passages, verses or reflections (optional)' : t === 8 ? 'Triggers or reflections (optional)' : 'Notes (optional)') + '</label><textarea id=note rows=3 maxlength=1000>' + esc(r?.note || '') + '</textarea><div class=row><button type=button id=clear ' + (r ? '' : 'disabled') + '>Clear day</button><button id=submit class=primary>Save entry</button></div></form>')
+        if (!T[6]) { activate('choices', selected); $('submit').disabled = !r }
+        $('date').onchange = e => { if (e.target.value && e.target.validity.valid) openDay(e.target.value) }
+        $('clear').onclick = () => { change(d, null); $('modal').close() }
+        $('editor').onsubmit = e => { e.preventDefault(); if ($('date').value !== d) return openDay($('date').value); change(d, { v: T[6] ? +$('amount').value : selected, note: $('note').value }); $('modal').close() }
+    }
+    function backup() {
+        popup('Backup & restore', '<p>All ten trackers are saved in this browser. Store your backup somewhere private. It includes every year and all notes.</p><button class=primary style="margin-top:18px" id=down>Download backup</button><label for=file>Restore a Petal backup</label><input id=file type=file accept=".json"><p id=msg></p>')
+        $('down').onclick = () => { let a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ petal: 1, db })], { type: 'application/json' })); a.download = 'Petal-backup.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000) }
+        $('file').onchange = async e => {
+            try {
+                let data = JSON.parse(await e.target.files[0].text()); if (data.petal !== 1 || Array.isArray(data.db) || typeof data.db !== 'object') throw Error()
+                for (let [k, r] of Object.entries(data.db)) { let type = types[Number(k.split('_')[0])], d = k.slice(2); if (!/^[0-9]_20\d\d-\d\d-\d\d$/.test(k) || new Date(d).toISOString().slice(0, 10) !== d || typeof r.note !== 'string' || !Number.isFinite(r.v) || r.v < 0 || r.v > (type[8] ?? type[1].length - 1) || (k[0] !== '1' && !Number.isInteger(r.v))) throw Error() }
+                if (confirm('Replace all entries for every tracker and year with this backup?')) { db = data.db; save(); route() }
+            } catch { $('msg').textContent = 'Please choose a valid Petal backup.' }
+        }
+    }
+    window.onhashchange = () => { route(); window.scrollTo(0, 0) }; route()
+
+</script>
+
+</html>
