@@ -788,12 +788,14 @@
         ['Stress', ['Calm', 'Mild', 'Moderate', 'High', 'Very high'], ['8dd8bb', 'c8df84', 'ffda75', 'ffa477', 'ed7184'], 'M3 8H14a3 3 0 1 0-3-3M3 12h16a2 2 0 1 0-2-2M3 16h10a3 3 0 1 1-3 3', '617fce', 'e9edff'],
         ['Stretching', ['Skipped', 'Morning only', 'Evening only', 'Both'], ['f6dbbd','f9d967','b7a1ee','81d6a8'], 'M12 3a2 2 0 1 0 0 4a2 2 0 1 0 0-4M3 8l9 3 9-3M12 11v5l-6 6M12 16l6 6', '38976c','e1f5e9'],
         ['Complaining', ['0 times','1–2','3–5','6–9','10+'], ['81d6a8','c8df84','ffda75','ffa477','ed7184'], 'M21 11a9 8 0 0 1-9 8H8l-5 3 1-7A9 8 0 1 1 21 11Z M8 11h8', 'c07843','ffefdc','times',[1,3,6,10],9999,1],
-        ['Bible reading', ['Skipped','1 chapter','2 chapters','3–4 chapters','5+ chapters'], ['f6dbbd','e4d7fb','b7a1ee','8173d6','594ca7'], 'M12 5Q7 2 3 4V20Q7 18 12 21Q17 18 21 20V4Q17 2 12 5V21M7 8h2m6 0h2', '7961cb','efeaff','chapters',[1,2,3,5],1189,1]]
+        ['Bible reading', ['Skipped','1 verse','Psalm','1 chapter','More than one chapter'], ['f6dbbd','e4d7fb','b7a1ee','8173d6','594ca7'], 'M12 5Q7 2 3 4V20Q7 18 12 21Q17 18 21 20V4Q17 2 12 5V21M7 8h2m6 0h2', '7961cb','efeaff']]
     const petals = c => repeat(8, i => '<ellipse rx="7" ry="11" cy="-10" transform="rotate(' + 45 * i + ')" fill="' + c + '"/>') + '<circle r="8" fill="#ffdb63"/>'
     $('flower').innerHTML = petals('#fa7894')
     $('blossoms').innerHTML = [[84, 51, 2.12, '#ff91a8'], [33, 98, 1.2, '#b5a2ec'], [161, 94, 1.36, '#ffb16a']].map(([x, y, z, c]) => '<g transform="translate(' + x + ' ' + y + ') scale(' + z + ')">' + petals(c) + '<path d="M-3 -2v1m6-1v1M-3 2Q0 5 3 2" stroke="#4c3633" stroke-width="1" fill="none" stroke-linecap="round"/></g>').join('')
     function face(i, c) { return '<svg width="25" height="25" viewBox="0 0 26 26"><circle cx="13" cy="13" r="13" fill="#' + c + '"/><path fill="none" stroke="#392f38" stroke-width="1.7" stroke-linecap="round" d="' + (i === 0 ? 'M6 11q2-4 4 0M16 11q2-4 4 0' : 'M9 9v2m8-2v2') + ' ' + ['M8 15q5 9 10 0Z', 'M9 16q4 5 8 0', 'M9 17h8', 'M9 19q4-5 8 0', 'M8 20q5-9 10 0M6 7l4-2M16 5l4 2'][i] + '"/></svg>' }
+    function migrateBible(data) { for (const [k,r] of Object.entries(data)) { if (k.startsWith('9_')) r.v = r.v === 0 ? 0 : r.v === 1 ? 3 : 4; } return data; }
     let db = JSON.parse(localStorage.getItem(key) || '{}'), Y = Number(localStorage.getItem(key + 'year')) || 2027, t, T, brush = -1, historyStack = [], selected
+    if (!localStorage.getItem(key + '-bible-v2')) { migrateBible(db); localStorage.setItem(key, JSON.stringify(db)); localStorage.setItem(key + '-bible-v2', '1'); }
     $('year').innerHTML = repeat(21, i => '<option>' + (2020 + i) + '</option>'); $('year').value = Y
     $('year').onchange = () => { Y = +$('year').value; localStorage.setItem(key + 'year', Y); route() }
     function route() {
@@ -804,7 +806,7 @@
         $('nav').innerHTML = '<a href="#home" style="--light:#ffecf1" ' + (homeView ? 'class=active aria-current=page' : '') + '><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#df6284" stroke-width="1.9" stroke-linejoin="round"><path d="M3 10L12 3L21 10V21H15V14H9V21H3Z"/></svg>Home</a>' + $('nav').innerHTML
         if (homeView) return dashboard()
         document.documentElement.style.setProperty('--light', '#' + T[5]); $('title').innerHTML = T[0] + ' tracker <svg style="display:inline-block;vertical-align:top" width="34" height="35" viewBox="0 0 34 35"><path d="M4 19L8 4M13 23L26 10M18 31L31 28" stroke="#' + T[4] + '" stroke-width="4" stroke-linecap="round"/></svg>'
-        $('instruction').textContent = T[6] ? 'Select a day to log ' + ['', 'sleep in hours', 'water in milliliters', 'exercise in minutes', 'your step count', '', '', '', 'how many times you complained', 'the number of Bible chapters read'][t] + '. Colors update automatically.' : 'Select a color, then tap days to fill them in.'
+        $('instruction').textContent = T[6] ? 'Select a day to log ' + ['', 'sleep times or duration', 'water in milliliters', 'exercise in minutes', 'your step count', '', '', '', 'how many times you complained', 'your Bible reading'][t] + '. Colors update automatically.' : 'Select a color, then tap days to fill them in.'
         $('legend').innerHTML = pills(false); $('grid').setAttribute('aria-label', T[0] + ' calendar ' + Y); draw()
     }
     function pills(edit) { return T[1].map((label, i) => { let c = T[2][i], tag = T[6] && !edit ? 'span' : 'button'; return '<' + tag + ' class=pill style="--pale:#' + c + '33;--color:#' + c + '" ' + (tag === 'button' ? 'type=button aria-pressed=false onclick="' + (edit ? 'pick' : 'paint') + '(' + i + ')"' : '') + '>' + (t === 0 ? face(i, c) : '<span class=dot></span>') + label + (t === 2 ? ' mL' : '') + '</' + tag + '>' }).join('') }
@@ -824,11 +826,11 @@
                 if (j >= max) return '<td></td>'
                 let d = Y + '-' + pad(i + 1) + '-' + pad(j + 1), r = db[id(d)], a = label(d) + ' · ' + (r ? format(r.v) : 'No entry'), k = r ? level(r.v) : -1
                 if (r) { vals.push(r.v); count[k]++ }
-                return '<td><button class="cell ' + (today === d ? 'today' : '') + '" data-date="' + d + '" aria-label="' + esc(a) + '" ' + (r ? 'style="background:#' + T[2][k] + ';"' : '') + '>' + (r && t === 0 ? face(k, T[2][k]) : r && (t === 8 || t === 9) ? r.v : r && r.note ? '•' : '') + '</button></td>'
+                return '<td><button class="cell ' + (today === d ? 'today' : '') + '" data-date="' + d + '" aria-label="' + esc(a) + '" ' + (r ? 'style="background:#' + T[2][k] + ';"' : '') + '>' + (r && t === 0 ? face(k, T[2][k]) : r && (t === 8) ? r.v : r && r.note ? '•' : '') + '</button></td>'
             }) + '</tr>'
         }).join('') + '</tbody>'
         let common = T[1][count.indexOf(Math.max(...count))], avg = vals.reduce((a, b) => a + b, 0) / (vals.length || 1)
-        $('summary').innerHTML = [['Days logged', vals.length + ' / ' + total], [T[6] ? 'Daily average' : 'Most frequent', vals.length ? (T[6] ? format(+avg.toFixed(t === 1 || t >= 8 ? 2 : 0)) : common) : '—'], [t === 8 ? 'Complaint-free days' : t === 9 ? 'Total chapters' : t === 7 ? 'Both sessions' : 'Year logged', t === 8 ? count[0] : t === 9 ? vals.reduce((a,b)=>a+b,0) : t === 7 ? count[3] : Math.round(vals.length / total * 100) + '%']].map(([k, v]) => '<section><small>' + k + '</small><strong>' + v + '</strong></section>').join('')
+        $('summary').innerHTML = [['Days logged', vals.length + ' / ' + total], [T[6] ? 'Daily average' : 'Most frequent', vals.length ? (T[6] ? format(+avg.toFixed(t === 1 || t >= 8 ? 2 : 0)) : common) : '—'], [t === 8 ? 'Complaint-free days' : t === 9 ? 'Days read' : t === 1 ? '7+ hour nights' : t === 7 ? 'Both sessions' : 'Year logged', t === 8 ? count[0] : t === 9 ? vals.filter(v=>v>0).length : t === 1 ? vals.filter(v=>v>=7).length : t === 7 ? count[3] : Math.round(vals.length / total * 100) + '%']].map(([k, v]) => '<section><small>' + k + '</small><strong>' + v + '</strong></section>').join('')
         $('undo').disabled = !historyStack.length; hint()
     }
     function save() { try { localStorage.setItem(key, JSON.stringify(db)); $('status').textContent = 'Saved in this browser' } catch { $('status').textContent = 'Save failed. Download a backup.' } }
@@ -841,18 +843,20 @@
     function popup(title, body) { $('modal').innerHTML = '<div class=row style="margin:0"><h2>' + title + '</h2><button class=close aria-label=Close onclick="modal.close()">×</button></div>' + body; if (!$('modal').open) $('modal').showModal() }
     function openDay(d) {
         let r = db[id(d)]; selected = r?.v
-        popup(T[0] + ' · ' + label(d), '<form id=editor><label for=date>Date</label><input id=date required type=date min="' + Y + '-01-01" max="' + Y + '-12-31" value="' + d + '">' + (T[6] ? '<label for=amount>' + T[0] + ' (' + T[6] + ')</label><input type=number required min=0 max=' + T[8] + ' step=' + T[9] + ' id=amount value="' + (r?.v ?? '') + '">' : '<div class=legend id=choices>' + pills(true) + '</div>') + '<label for=note>' + (t === 9 ? 'Bible passages, verses or reflections (optional)' : t === 8 ? 'Triggers or reflections (optional)' : 'Notes (optional)') + '</label><textarea id=note rows=3 maxlength=1000>' + esc(r?.note || '') + '</textarea><div class=row><button type=button id=clear ' + (r ? '' : 'disabled') + '>Clear day</button><button id=submit class=primary>Save entry</button></div></form>')
+        popup(T[0] + ' · ' + label(d), '<form id=editor><label for=date>Date</label><input id=date required type=date min="' + Y + '-01-01" max="' + Y + '-12-31" value="' + d + '">' + (t === 1 ? '<label for=bed>Bedtime (previous evening)</label><input id=bed type=time value="' + esc(r?.bed || '') + '"><label for=wake>Wake-up time</label><input id=wake type=time value="' + esc(r?.wake || '') + '"><label for=amount>Sleep duration (hours)</label><input id=amount type=number min=0 max=24 step=.01 required value="' + (r?.v ?? '') + '">' : T[6] ? '<label for=amount>' + T[0] + ' (' + T[6] + ')</label><input type=number required min=0 max=' + T[8] + ' step=' + T[9] + ' id=amount value="' + (r?.v ?? '') + '">' : '<div class=legend id=choices>' + pills(true) + '</div>') + '<label for=note>' + (t === 9 ? 'Bible passages, verses or reflections (optional)' : t === 8 ? 'Triggers or reflections (optional)' : 'Notes (optional)') + '</label><textarea id=note rows=3 maxlength=1000>' + esc(r?.note || '') + '</textarea><div class=row><button type=button id=clear ' + (r ? '' : 'disabled') + '>Clear day</button><button id=submit class=primary>Save entry</button></div></form>')
+        if (t === 1) { const calculate = () => { if (!$('bed').value || !$('wake').value) return; const mins = v => { const [h,m] = v.split(':').map(Number); return h*60+m; }; $('amount').value = ((mins($('wake').value)-mins($('bed').value)+1440)%1440/60).toFixed(2); }; $('bed').oninput = $('wake').oninput = calculate; }
         if (!T[6]) { activate('choices', selected); $('submit').disabled = !r }
         $('date').onchange = e => { if (e.target.value && e.target.validity.valid) openDay(e.target.value) }
         $('clear').onclick = () => { change(d, null); $('modal').close() }
-        $('editor').onsubmit = e => { e.preventDefault(); if ($('date').value !== d) return openDay($('date').value); change(d, { v: T[6] ? +$('amount').value : selected, note: $('note').value }); $('modal').close() }
+        $('editor').onsubmit = e => { e.preventDefault(); if ($('date').value !== d) return openDay($('date').value); change(d, { v: T[6] ? +$('amount').value : selected, note: $('note').value, ...(t === 1 ? {bed: $('bed').value, wake: $('wake').value} : {}) }); $('modal').close() }
     }
     function backup() {
         popup('Backup & restore', '<p>All ten trackers are saved in this browser. Store your backup somewhere private. It includes every year and all notes.</p><button class=primary style="margin-top:18px" id=down>Download backup</button><label for=file>Restore a Petal backup</label><input id=file type=file accept=".json"><p id=msg></p>')
-        $('down').onclick = () => { let a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ petal: 1, db })], { type: 'application/json' })); a.download = 'Petal-backup.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000) }
+        $('down').onclick = () => { let a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ petal: 2, db })], { type: 'application/json' })); a.download = 'Petal-backup.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000) }
         $('file').onchange = async e => {
             try {
-                let data = JSON.parse(await e.target.files[0].text()); if (data.petal !== 1 || Array.isArray(data.db) || typeof data.db !== 'object') throw Error()
+                let data = JSON.parse(await e.target.files[0].text()); if (![1,2].includes(data.petal) || Array.isArray(data.db) || typeof data.db !== 'object') throw Error()
+                if (data.petal === 1) migrateBible(data.db);
                 for (let [k, r] of Object.entries(data.db)) { let type = types[Number(k.split('_')[0])], d = k.slice(2); if (!/^[0-9]_20\d\d-\d\d-\d\d$/.test(k) || new Date(d).toISOString().slice(0, 10) !== d || typeof r.note !== 'string' || !Number.isFinite(r.v) || r.v < 0 || r.v > (type[8] ?? type[1].length - 1) || (k[0] !== '1' && !Number.isInteger(r.v))) throw Error() }
                 if (confirm('Replace all entries for every tracker and year with this backup?')) { db = data.db; save(); route() }
             } catch { $('msg').textContent = 'Please choose a valid Petal backup.' }
